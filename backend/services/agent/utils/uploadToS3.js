@@ -1,31 +1,28 @@
-import { PutObjectCommand }
-from "@aws-sdk/client-s3";
+import cloudinary, { getResourceType, urlCache } from "./s3.js";
 
-import { s3 }
-from "./s3.js";
+export const uploadToS3 = (buffer, fileName, contentType) => {
+  const resourceType = getResourceType(contentType || fileName);
+  // Strip extension for image public_id so Cloudinary doesn't double-append it
+  const publicId =
+    resourceType === "image"
+      ? fileName.replace(/\.[^.]+$/, "")
+      : fileName;
 
-export const uploadToS3 =
-async (
-  buffer,
-  fileName,
-  contentType
-) => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "ember-ai",
+        public_id: publicId,
+        resource_type: resourceType,
+        overwrite: true
+      },
+      (error, result) => {
+        if (error) return reject(error);
+        urlCache.set(fileName, result.secure_url);
+        resolve(fileName);
+      }
+    );
 
-  await s3.send(
-    new PutObjectCommand({
-      Bucket:
-        process.env.AWS_BUCKET_NAME,
-
-      Key:
-        fileName,
-
-      Body:
-        buffer,
-
-      ContentType:
-        contentType
-    })
-  );
-
-  return fileName;
+    stream.end(buffer);
+  });
 };

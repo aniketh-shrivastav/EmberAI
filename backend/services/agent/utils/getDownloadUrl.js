@@ -1,36 +1,18 @@
-import {
-  GetObjectCommand
-}
-from "@aws-sdk/client-s3";
+import cloudinary, { getResourceType, urlCache } from "./s3.js";
 
-import {
-  getSignedUrl
-}
-from "@aws-sdk/s3-request-presigner";
+export const getDownloadUrl = async (fileName) => {
+  if (urlCache.has(fileName)) {
+    return urlCache.get(fileName);
+  }
 
-import { s3 }
-from "./s3.js";
+  const resourceType = getResourceType(fileName);
+  const publicId =
+    resourceType === "image"
+      ? fileName.replace(/\.[^.]+$/, "")
+      : fileName;
 
-export const getDownloadUrl =
-async (
-  fileName,
-  expiresIn = 600
-) => {
-
-  return await getSignedUrl(
-    s3,
-
-    new GetObjectCommand({
-      Bucket:
-        process.env.AWS_BUCKET_NAME,
-
-      Key:
-        fileName
-    }),
-
-    {
-      expiresIn
-    }
-  );
-
+  return cloudinary.url(`ember-ai/${publicId}`, {
+    resource_type: resourceType,
+    secure: true
+  });
 };

@@ -1,13 +1,22 @@
-import { S3Client } from "@aws-sdk/client-s3";
+import { v2 as cloudinary } from "cloudinary";
 
-export const s3 = new S3Client({
-  region: process.env.AWS_REGION,
-
-  credentials: {
-    accessKeyId:
-      process.env.AWS_ACCESS_KEY_ID,
-
-    secretAccessKey:
-      process.env.AWS_SECRET_ACCESS_KEY
-  }
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
 });
+
+export const urlCache = new Map();
+
+export const getResourceType = (hint = "") => {
+  const lower = hint.toLowerCase();
+  if (
+    lower.startsWith("image/") ||
+    /\.(png|jpe?g|webp|gif|svg)$/.test(lower)
+  ) {
+    return "image";
+  }
+  return "raw";
+};
+
+export default cloudinary;
