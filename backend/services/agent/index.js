@@ -7,6 +7,10 @@ const app = express();
 app.use(express.json());
 const port=process.env.PORT
 
+app.get("/", (req, res) => {
+  res.status(200).json({ service: "agent", status: "ok" });
+});
+
 app.use("/",router);
 
 app.use((err, req, res, next) => {

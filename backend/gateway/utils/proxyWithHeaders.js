@@ -1,26 +1,24 @@
-import proxy from "express-http-proxy";
+import { createProxyMiddleware, fixRequestBody } from "http-proxy-middleware";
 
-export const proxyWithUser = (serviceUrl, options = {}) => {
-  const targetHost = new URL(serviceUrl).host;
-
-  return proxy(serviceUrl, {
-    ...options,
-    proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
-      proxyReqOpts.headers["host"] = targetHost;
-
-      if (srcReq.user) {
-        if (srcReq.user.userId) {
-          proxyReqOpts.headers["x-user-id"] = srcReq.user.userId;
+export const proxyWithUser = (serviceUrl) => {
+  return createProxyMiddleware({
+    target: serviceUrl,
+    changeOrigin: true,
+    on: {
+      proxyReq: (proxyReq, req) => {
+        if (req.user) {
+          if (req.user.userId) {
+            proxyReq.setHeader("x-user-id", req.user.userId);
+          }
+          if (req.user.email) {
+            proxyReq.setHeader("x-user-email", req.user.email);
+          }
+          if (req.user.avatar) {
+            proxyReq.setHeader("x-user-avatar", req.user.avatar);
+          }
         }
-        if (srcReq.user.email) {
-          proxyReqOpts.headers["x-user-email"] = srcReq.user.email;
-        }
-        if (srcReq.user.avatar) {
-          proxyReqOpts.headers["x-user-avatar"] = srcReq.user.avatar;
-        }
+        fixRequestBody(proxyReq, req);
       }
-
-      return proxyReqOpts;
     }
   });
 };
