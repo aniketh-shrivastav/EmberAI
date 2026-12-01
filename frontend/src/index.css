@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+:root {
+  --accent-orange: #f97316;
+  --accent-amber: #d97706;
+  --accent-orange-glow: rgba(249, 115, 22, 0.25);
+}
+
+::selection {
+  background-color: rgba(249, 115, 22, 0.3);
+  color: #fff7ed;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(249, 115, 22, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(249, 115, 22, 0.42);
+}
