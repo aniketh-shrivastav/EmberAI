@@ -21,7 +21,13 @@ app.use((err, req, res, next) => {
 
     return res
       .status(err.status)
-      .json(err.data);
+      .json(
+        err.data ||
+        err.response?.data || {
+          success: false,
+          message: err.message || "Request failed"
+        }
+      );
 
   }
 
