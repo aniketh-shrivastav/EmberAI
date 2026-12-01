@@ -19,12 +19,15 @@ const login=async (token)=>{
     console.log(error)
   }
 }
-  const handleGoogleLogin =async () => {
-     const result =
-     await signInWithPopup(auth,googleProvider);
-    
-     const token =await result.user.getIdToken();
-     await login(token)
+  const handleGoogleLogin = async () => {
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const token = await result.user.getIdToken();
+      await login(token);
+    } catch (error) {
+      console.error("Google login failed:", error);
+      alert(error?.message || "Google login failed. Check browser console.");
+    }
   };
 
   return (
