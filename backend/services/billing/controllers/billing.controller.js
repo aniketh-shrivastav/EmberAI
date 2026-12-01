@@ -26,6 +26,13 @@ export const createOrder = async (req, res) => {
 
     }
 
+    if (!razorpay) {
+      return res.status(503).json({
+        success: false,
+        message: "Billing is currently disabled (Razorpay not configured)"
+      });
+    }
+
     const order = await razorpay.orders.create({
 
       amount: selectedPlan.amount * 100,
@@ -88,6 +95,13 @@ export const createOrder = async (req, res) => {
 export const verifyPayment = async (req, res) => {
 
     try {
+
+        if (!razorpay || !process.env.RAZORPAY_KEY_SECRET) {
+            return res.status(503).json({
+                success: false,
+                message: "Billing is currently disabled (Razorpay not configured)"
+            });
+        }
 
         const {
 
