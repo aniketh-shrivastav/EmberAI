@@ -89,6 +89,8 @@ export const login = async (
       60 * 60 * 24 * 7
     );
 
+    const isProd = process.env.NODE_ENV === "production";
+
     res.cookie(
 
       "session",
@@ -98,9 +100,9 @@ export const login = async (
       {
         httpOnly: true,
 
-        secure: false,
+        secure: isProd,
 
-        sameSite: "lax",
+        sameSite: isProd ? "none" : "lax",
 
         maxAge:
           1000 *
